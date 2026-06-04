@@ -19,7 +19,7 @@
   numpy = ">=1.22.4,<3.0.0"
   pandas = ">=1.4.0,<3.0.0"
   pyproj = "^3.3.0, !=3.5.0"
-  python = ">=3.10,<3.13"
+  python = ">=3.12,<4.0"
   pyyaml = "^6.0"
   tabulate = "^0.9"
   tomli = "^2.0.1"
@@ -49,16 +49,16 @@
   optional = true
 
 [tool.poetry.group.linting.dependencies]
-  black = {extras = ["jupyter"], version = "^23.10.0"}
+  black = { extras = ["jupyter"], version = "^23.10.0" }
   flake8 = ">=4.0.1, <5.0.0"
   flakeheaven = "^3.3.0"
   isort = "^5.12.0"
   ruff = "^0.1.0"
-  toml-formatter = {git = "https://github.com/paulovcmedeiros/toml-formatter"}
+  toml-formatter = { git = "https://github.com/mfroelund/toml-formatter.git", branch = "feature/adjust-python-version" }
   # flake8 plugins for stuff not yet on ruff.
   # See <https://github.com/astral-sh/ruff/issues/458>.
-  poethepoet = {extras = ["poetry-plugin"], version = ">=0.24.4"}
-  pydoclint = "^0.3.8" # Replaces darglint, but is maintained & faster
+  poethepoet = { extras = ["poetry-plugin"], version = ">=0.24.4" }
+  pydoclint = "^0.3.8"                                              # Replaces darglint, but is maintained & faster
 
 [tool.poetry.group.osmrequest]
   optional = true
@@ -84,9 +84,9 @@
   pytest-timeout = "^2.1.0"
   pytest-xdist = "^3.2.0"
 
-##################
-# Linter configs #
-##################
+  ##################
+  # Linter configs #
+  ##################
 
 [tool.black]
   line-length = 90
@@ -190,18 +190,18 @@
     "tool.poetry.*",
   ]
 
-##################
-# pytest configs #
-##################
+  ##################
+  # pytest configs #
+  ##################
 
 [tool.pytest.ini_options]
   addopts = "-v --failed-first --cov-report=term-missing --cov-report=term:skip-covered --cov-report=xml:.coverage.xml --cov=./"
   log_cli_level = "INFO"
   testpaths = ["tests/unit"]
 
-####################################
-# Leave configs for `poe` separate #
-####################################
+  ####################################
+  # Leave configs for `poe` separate #
+  ####################################
 
 [tool.poe]
   poetry_command = "devtools"
@@ -226,13 +226,13 @@
 
 [tool.poe.tasks._flake8]
   cmd = "flakeheaven lint ."
-  env = {FLAKEHEAVEN_CACHE_TIMEOUT = "0"}
+  env = { FLAKEHEAVEN_CACHE_TIMEOUT = "0" }
 
 [tool.poe.tasks.doc]
   args = [
-    {name = "doc_action", positional = true, help = "{all,clean,build,view}", default = "all"},
+    { name = "doc_action", positional = true, help = "{all,clean,build,view}", default = "all" },
   ]
-  control = {expr = "doc_action"}
+  control = { expr = "doc_action" }
 
 [[tool.poe.tasks.doc.switch]]
   case = "all"
@@ -249,17 +249,23 @@
 [[tool.poe.tasks.doc.switch]]
   case = "view"
   sequence = [
-    {shell = "[ ! -f docs/_build/index.html ] && poetry devtools doc build || exit 0"},
-    {script = "webbrowser:open('docs/_build/index.html')"},
+    { shell = "[ ! -f docs/_build/index.html ] && poetry devtools doc build || exit 0" },
+    { script = "webbrowser:open('docs/_build/index.html')" },
   ]
 
 [tool.poe.tasks.lint]
-  args = [{name = "fix", type = "boolean", default = false}]
-  control = {expr = "fix"}
+  args = [{ name = "fix", type = "boolean", default = false }]
+  control = { expr = "fix" }
 
 [[tool.poe.tasks.lint.switch]]
   case = "True"
-  sequence = ["_isort", "_black", "_ruff --fix", "_flake8", "_toml_formatter --fix"]
+  sequence = [
+    "_isort",
+    "_black",
+    "_ruff --fix",
+    "_flake8",
+    "_toml_formatter --fix",
+  ]
 
 [[tool.poe.tasks.lint.switch]]
   case = "False"
